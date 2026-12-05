@@ -53,6 +53,57 @@
 .answer-content pre{border:1px solid #e0e5ec;border-radius:5px;background:#fff;font-family:ui-monospace,monospace;line-height:1.65}
 @media(max-width:850px){.course-main{padding:32px 24px!important}}
 @media(max-width:600px){.course-main{padding:22px 14px!important}.review-block h2{font-size:1.35rem}.review-block p,.review-block li{font-size:14px}.exercise-answer[open]>.answer-content{padding:.7rem .65rem}.review-block table{min-width:360px;font-size:13px}.equation{padding:0 .1rem}.exercise-list{padding:0 .75rem .5rem}}
+
+/* Review exercise cards must not inherit the archive report-list grid. */
+.archive-home .review-block .exercise-list > article.exercise-item {
+  display: block;
+  grid-template-columns: none;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 1.3rem 0 1.4rem;
+}
+.archive-home .review-block .exercise-item > h4 {
+  display: block;
+  margin: 0 0 .45rem;
+  line-height: 1.55;
+}
+.archive-home .review-block .exercise-item p {
+  color: #29354a;
+  font-size: 15px;
+  line-height: 1.85;
+  margin: .45rem 0;
+  overflow-wrap: break-word;
+}
+.archive-home .review-block .exercise-item > .exercise-question {
+  margin: 0 0 .75rem;
+}
+.archive-home .review-block .exercise-item > .exercise-answer,
+.archive-home .review-block .exercise-answer > .answer-content {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.archive-home .review-block .exercise-answer[open] > .answer-content {
+  display: block;
+  margin-top: .75rem;
+  padding: 1rem 1.25rem 1.15rem;
+}
+.archive-home .review-block .answer-content .solution-step,
+.archive-home .review-block .answer-content .equation,
+.archive-home .review-block .answer-content .scroll {
+  min-width: 0;
+  max-width: 100%;
+}
+.archive-home .review-block .answer-content .equation {
+  width: 100%;
+  overflow-x: auto;
+}
+@media(max-width:600px){
+  .archive-home .review-block .exercise-item p{font-size:14px}
+  .archive-home .review-block .exercise-answer[open] > .answer-content{padding:.7rem .75rem}
+}
 </style><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script></head>
 <body class="archive-home course-page"><aside class="archive-sidebar"><a class="archive-name" href="../../home.html">Yux</a><p>Research notes &amp; learning hub</p><nav aria-label="主导航"><a href="../../home.html">Home</a><a href="../../index.html">Reports</a><a href="../index.html">Courses</a><a href="index.html" aria-current="page">期末复习</a></nav><a class="archive-github" href="https://github.com/yuxhf/GroupMT">GitHub ↗</a></aside>
 <main class="course-main"><header class="course-hero"><div class="course-eyebrow">COMBINATORICS / FINAL REVIEW · 2026-12-05</div><h1>组合数学 <span class="title-cn">期末复习</span></h1><p>五章考点、常用公式与考试解题步骤。展开整章习题即可做题，点击查看答案后核对过程。</p></header>
