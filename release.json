@@ -1,6 +1,14 @@
 {
-  "updated": "2026-11-11",
+  "updated": "2026-12-07",
   "meetings": [
+    {
+      "date": "2026-12-07",
+      "slug": "sifting-the-noise",
+      "title": "Sifting the Noise × SWE-agent",
+      "description": "从文献发现、六项 Implications 与 N1/N2 审查，到 EC-01 证据错误诊断及 EC-02 实验计划。",
+      "updated": "2026-12-07",
+      "path": "meetings/2026-12-07-sifting-the-noise/index.html"
+    },
     {
       "date": "2026-11-08",
       "slug": "agent-memory",
