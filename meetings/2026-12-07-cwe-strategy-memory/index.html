@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CWE-guided Strategy Memory | 2026-12-07</title>
+<meta name="description" content="MemoryFPM 的双层 Memory 设想、Layer 1 动机、CWE 方法约束与证据范围约束。">
+<link rel="stylesheet" href="../../archive.css">
+<style>
+:root{--ink:#182336;--muted:#637087;--line:#e0e5ed;--blue:#2357a0;--pale:#f4f7fb;--green:#267153;--amber:#956321;--red:#a33d3d}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.8 Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.report{max-width:1080px;margin:auto;padding:52px 48px 80px}
+h1{font-size:clamp(28px,4.5vw,44px);line-height:1.2;letter-spacing:-1px;margin:12px 0}
+h2{font-size:24px;line-height:1.4;margin:0 0 18px;border-bottom:1px solid var(--line);padding-bottom:13px}
+h3{font-size:18px;line-height:1.5;margin:24px 0 9px}
+p{margin:10px 0 16px}
+.lead{font-size:17px;color:var(--muted);max-width:880px}
+.kicker,.meta{font-size:12px;color:var(--muted);letter-spacing:.08em}
+.meta{letter-spacing:0}
+.toc{display:flex;flex-wrap:wrap;gap:10px 22px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:24px 0 36px}
+.toc a,a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+section{margin:42px 0;scroll-margin-top:20px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.tile{border:1px solid var(--line);padding:17px 19px;border-radius:8px}
+.tile strong{font-size:23px;display:block;line-height:1.35}
+.tile small{display:block;color:var(--muted);margin-top:6px}
+.note{border-left:3px solid #7894bd;padding:10px 17px;background:var(--pale);margin:20px 0}
+.warn{border-left-color:#c18a42}
+.table-wrap{overflow-x:auto;margin:16px 0 24px;border:1px solid var(--line);border-radius:7px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+th,td{padding:12px 14px;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--pale);font-weight:600}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+ul,ol{padding-left:24px}
+li{margin:7px 0}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0}
+.step{border-top:3px solid #7597c5;background:var(--pale);padding:15px;border-radius:3px}
+.step b{display:block;font-size:15px;margin-bottom:7px}
+.step span{font-size:13px;color:var(--muted)}
+.keep{color:var(--green);font-weight:600}
+.park{color:var(--amber);font-weight:600}
+.danger{color:var(--red);font-weight:600}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f5f8;padding:2px 5px;border-radius:4px}
+.timeline{border-left:2px solid var(--line);padding-left:20px;margin-left:7px}
+.timeline p{margin:0 0 18px}
+.timeline b{display:block}
+.refs li{overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:12px}
+@media(max-width:680px){.report{padding:30px 18px 50px}.tiles,.flow{grid-template-columns:1fr 1fr}th,td{padding:10px;min-width:115px}.toc{gap:8px 14px}h2{font-size:21px}.archive-bar select{max-width:210px}}
+@media print{.report{padding:0;max-width:none}.toc{display:none}.table-wrap{overflow:visible}section{break-inside:auto}.tile,.step,table tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav class="archive-bar" aria-label="报告导航">
+<a href="../../index.html">← Reports</a>
+<label>组会日期 <select data-meeting-select aria-label="选择组会日期"></select></label>
+<a data-meeting-open href="index.html">阅读报告 →</a>
+</nav>
+<main class="report">
+<header>
+<div class="kicker">RESEARCH REPORT / MEMORYFPM</div>
+<h1>CWE-guided Strategy Memory</h1>
+<p class="lead">双层 Memory 的研究设想：从 CWE 安全语义出发，为当前 SAST 告警定义核验义务、分析方法与证据边界，避免 Agent 将无关安全发现混入当前告警裁决。</p>
+<p class="meta">2026-12-07 · 独立研究报告 · Motivation 与架构候选，尚未进入实现或实验阶段</p>
+</header>
+<nav class="toc" aria-label="报告目录">
+<a href="#summary">核心判断</a><a href="#background">双层 Memory</a><a href="#motivation">Layer 1 Motivation</a><a href="#scope-drift">Scope Drift</a><a href="#constraints">两类约束</a><a href="#architecture">候选架构</a><a href="#related">相关工作边界</a><a href="#experiment">验证方案</a><a href="#decisions">当前结论</a><a href="#references">参考资料</a>
+</nav>
+
+<section id="summary">
+<h2>01 / 核心判断</h2>
+<div class="tiles">
+<div class="tile"><strong>Motivation A</strong><small>不同 CWE 具有不同安全属性、漏洞成立条件和必要证据。</small></div>
+<div class="tile"><strong>Motivation B</strong><small>Agent 自主探索可能发生 Scope Drift，把独立安全问题当作当前告警的理由。</small></div>
+<div class="tile"><strong>Candidate Layer 1</strong><small>构建 CWE-conditioned Verification Profile，约束方法选择与证据归属。</small></div>
+</div>
+<p><strong>当前判断：</strong>Layer 1 的动机不应仅仅是“不同 CWE 使用不同工具”，而应是“不同 CWE 对应不同的核验义务和证据边界”。其中，Scope Drift / Evidence Contamination 为它提供了更直接的 FPM 场景动机。</p>
+<p class="note"><strong>研究状态：</strong>这是待验证的架构假设，不是已确立的新方法。CWE-specific Prompt、Rubric 和专家路由已有先行工作；静态 CWE→Method 表本身不足以构成 Memory 创新。</p>
+</section>
+
+<section id="background">
+<h2>02 / MemoryFPM 的双层 Memory 设想</h2>
+<p>2026-12-03 的讨论已提出双层结构：第一层从外部安全资料和经过验证的历史经验中构建高层知识；第二层在当前告警核验时检索具体知识，由 SWE-agent 自主探索仓库并验证。</p>
+<div class="flow">
+<div class="step"><b>Layer 1 · Offline</b><span>High-level Knowledge Construction：从 CWE、CVE、Patch、API 文档、规则与已验证经验中抽取可复用知识。</span></div>
+<div class="step"><b>Knowledge Objects</b><span>Security Knowledge、Verification Strategy、Episodic Evidence / Experience 是知识对象类型，不是额外架构层。</span></div>
+<div class="step"><b>Layer 2 · Runtime</b><span>按当前告警检索知识；Agent 自主搜索、读代码、追踪调用并验证。</span></div>
+<div class="step"><b>Judgment</b><span>结合当前仓库证据输出 KEEP / FILTER / REVIEW，并记录可审计依据。</span></div>
+</div>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>职责</th><th>不应该做什么</th></tr></thead><tbody>
+<tr><td>Layer 1</td><td>构建带来源、适用条件、边界、反例和验证状态的安全知识与策略先验。</td><td>不直接判断当前告警为 TP / FP；不把 CWE 映射成唯一工具。</td></tr>
+<tr><td>Layer 2</td><td>检索相关知识，探索当前项目，补充具体程序事实和证据。</td><td>不把历史案例或策略先验直接当成当前项目事实。</td></tr>
+</tbody></table></div>
+<p>此前记录：[Memory 双层架构讨论（MemoryFPM）](https://github.com/yuxhf/MemoryFPM/blob/main/docs/research_discovery/evidence/Memory_two_layer_architecture_discussion_20261203.md)。</p>
+</section>
+
+<section id="motivation">
+<h2>03 / Layer 1 Motivation：为什么需要高层核验知识？</h2>
+<h3>Motivation A · Heterogeneous Security Semantics</h3>
+<p>不同 CWE 的安全属性和漏洞成立条件并不相同，因此需要检查的程序关系、上下文和证据也不同。统一 Agent 可以共享仓库搜索、调用图和文件读取基础设施，但不能假设所有告警都由同一组证明义务决定。</p>
+<div class="table-wrap"><table><thead><tr><th>当前 CWE</th><th>优先核验方向</th><th>关键证据</th><th>需要避免的简化</th></tr></thead><tbody>
+<tr><td>CWE-327 · Weak Cryptography</td><td>Crypto API / Algorithm / Configuration</td><td>算法、模式、参数、密钥、用途与协议上下文</td><td>不能仅因出现某个 API 名称就认定漏洞成立。</td></tr>
+<tr><td>CWE-89 · SQL Injection</td><td>Dataflow / Taint + SQL semantics</td><td>Source 到 SQL Sink、参数化、标识符构造、Sanitizer</td><td>不能只看到用户输入就认定可注入；也不能忽略自定义安全封装。</td></tr>
+<tr><td>CWE-416 · Use After Free</td><td>Lifetime + Points-to / Alias + Path</td><td>对象身份、释放位置、释放后访问、可行执行顺序</td><td>普通变量数据流不能替代对象生命周期证明。</td></tr>
+<tr><td>CWE-862 · Missing Authorization</td><td>Authorization / Policy / Identity</td><td>主体、资源、权限、业务操作、框架级授权机制</td><td>函数中没看到本地权限检查，不等于系统没有授权。</td></tr>
+<tr><td>CWE-22 · Path Traversal</td><td>Dataflow + Path normalization</td><td>输入来源、路径规范化、根目录约束、符号链接与文件 API</td><td>只检查字符串过滤不足以判断最终路径是否逃逸。</td></tr>
+</tbody></table></div>
+<p>这支持构建 CWE-specific Verification Profile，但不能推出“一种 CWE 对应一种唯一分析方法”。同一个 CWE 可能需要主方法、辅助方法和条件触发的后备分析。</p>
+<h3>Motivation B · Alert-Scoped Verification and Scope Drift</h3>
+<p>FPM 与一般仓库漏洞发现不同：系统拿到的是一条已经存在的 SAST 告警，任务是核验<strong>这条告警</strong>，而不是判断仓库里是否还存在任何安全问题。</p>
+<p>因此，Agent 找到一个真实的其他安全问题，也不自动证明当前告警成立。核心挑战不是禁止 Agent 跨文件探索，而是让 Agent 区分“当前告警所需证据”和“独立的新发现”。</p>
+</section>
+
+<section id="scope-drift">
+<h2>04 / 关键实证动机：Scope Drift 与 Evidence Contamination</h2>
+<p>Sifting the Noise（ISSTA 2026）观察到 Agent 的主动探索可能偏离当前告警。其分析的一个典型错误是：当前告警为 CWE-327（Weak Cryptography），Agent 在探索中发现 <span class="code">printStackTrace()</span> 可能导致敏感信息泄露，随后把这个独立问题当作当前弱加密告警成立的理由。</p>
+<div class="note warn">
+<strong>错误的推理跳跃：</strong>
+<p>发现了 CWE-B 的潜在问题，并不能推出当前 CWE-A 告警成立。</p>
+<p><span class="code">Finding(CWE-B) ⇏ Valid(Alert-CWE-A)</span></p>
+<p>新发现本身可能是真实问题，但它只能作为独立 finding 记录，除非能够证明它与当前告警的漏洞成立条件存在明确的因果或语义关系。</p>
+</div>
+<p>Sifting 的配对轨迹分析报告：在 1,303 组 Vanilla / SWE-agent 配对运行中，有 145 个 Vanilla 原本判断正确、加入 Agent 后变错的案例；这些回归均为 FP 被 Agent 改判为 TP。该结果说明 Agent 探索可能引入判断退化，但不应将 145 个案例全部解释成同一种证据污染机制；仍需逐轨迹归因。</p>
+<p>这为 Layer 1 提供了更具体的动机：除了告诉 Agent 应该关注什么，还需要明确<strong>什么证据可以支持当前告警，什么证据只能支持一个独立的新发现</strong>。</p>
+<p>来源：[Sifting the Noise: A Comparative Study of LLM Agents in Vulnerability False Positive Filtering，ISSTA 2026](https://arxiv.org/html/2601.22952v3)。项目此前分析：[MemoryFPM Sifting 论文机制与失败模式](https://github.com/yuxhf/MemoryFPM/blob/main/docs/research_discovery/evidence/Sifting_the_Noise_analysis_20261202.md)。</p>
+</section>
+
+<section id="constraints">
+<h2>05 / 两类候选约束：Method Constraint 与 Evidence Scope Constraint</h2>
+<h3>A. Method Constraint · 方法约束</h3>
+<p>依据 CWE 的安全属性，提供优先分析方法、辅助方法、必要证据和后备条件。它是优先级引导，不是硬性工具禁令。</p>
+<div class="table-wrap"><table><thead><tr><th>Profile 字段</th><th>作用</th><th>CWE-327 示例</th></tr></thead><tbody>
+<tr><td>Primary Strategy</td><td>优先检查的分析方向</td><td>Crypto API / Algorithm Semantics</td></tr>
+<tr><td>Supporting Strategy</td><td>可能需要的辅助检查</td><td>Configuration / Protocol / Key Handling</td></tr>
+<tr><td>Required Evidence</td><td>判断成立或排除所需的关键证据</td><td>算法、参数、调用位置、用途和威胁上下文</td></tr>
+<tr><td>Fallback Conditions</td><td>何时需要扩展调查或转 REVIEW</td><td>算法封装、配置来源或运行时协商无法确认时升级检查</td></tr>
+</tbody></table></div>
+<h3>B. Evidence Scope Constraint · 证据范围约束</h3>
+<p>将新发现与当前告警的目标主张进行关联判断。约束对象不是“CWE ID 是否相同”，而是证据是否支持、反驳或影响当前告警的具体漏洞成立条件。</p>
+<div class="table-wrap"><table><thead><tr><th>证据类型</th><th>含义</th><th>对当前告警裁决的作用</th></tr></thead><tbody>
+<tr><td>Direct Evidence</td><td>直接支持或反驳当前 CWE 的漏洞成立条件。</td><td class="keep">可以进入当前告警证据链。</td></tr>
+<tr><td>Contextual Evidence</td><td>影响当前漏洞成立条件的配置、调用环境、身份或数据来源。</td><td class="keep">可以使用，但需要说明关联。</td></tr>
+<tr><td>Causal Dependency</td><td>属于其他 CWE 或机制，但与当前漏洞存在可解释的因果 / 程序依赖关系。</td><td class="keep">可以作为辅助证据，必须显式证明关联。</td></tr>
+<tr><td>Independent Finding</td><td>真实但独立的另一处安全问题。</td><td class="danger">不得单独作为当前告警成立的理由；应另立 finding。</td></tr>
+<tr><td>Irrelevant Evidence</td><td>与当前漏洞成立条件无关的信息。</td><td class="danger">不得进入当前告警裁决依据。</td></tr>
+</tbody></table></div>
+<p class="note"><strong>重要边界：</strong>不能采用“当前 CWE 只能使用相同 CWE 的证据”的硬规则。例如 CWE-89 的自定义输入验证函数可能被标记为 CWE-20，但它若实际改变 SQL 注入成立条件，就属于当前告警的相关证据。跨 CWE 证据允许进入，但必须证明其与目标主张的关系。</p>
+</section>
+
+<section id="architecture">
+<h2>06 / 候选双层架构</h2>
+<div class="flow">
+<div class="step"><b>Layer 1 · Profile Construction</b><span>从 CWE、CVE、Patch、API / Framework 文档、CodeQL Query 和已验证案例构建知识。</span></div>
+<div class="step"><b>CWE Verification Profile</b><span>Security Property、Methods、Required Evidence、Scope Rules、Cross-CWE Relations、Counterexamples。</span></div>
+<div class="step"><b>Layer 2 · Runtime Retrieval</b><span>结合 CWE、Rule、语言、框架、当前证据缺口检索具体策略和历史案例。</span></div>
+<div class="step"><b>Agent Judgment</b><span>自主探索；检查证据归属；隔离独立发现；形成 KEEP / FILTER / REVIEW。</span></div>
+</div>
+<h3>Layer 1 候选知识对象</h3>
+<div class="table-wrap"><table><thead><tr><th>对象</th><th>内容</th><th>回答的问题</th></tr></thead><tbody>
+<tr><td>Security Property</td><td>安全属性、漏洞成立条件、必要前提</td><td>当前告警究竟声称什么安全性质被破坏？</td></tr>
+<tr><td>Primary / Supporting Methods</td><td>优先和辅助分析方法、工具适用条件</td><td>应先检查什么，何时需要扩展？</td></tr>
+<tr><td>Required Evidence</td><td>支持 / 反驳告警所需的证据义务</td><td>什么事实必须查清？</td></tr>
+<tr><td>Evidence Scope Rules</td><td>证据与目标主张的关联类型、允许用途</td><td>哪些新发现可以影响当前裁决？</td></tr>
+<tr><td>Cross-CWE Relations</td><td>父子关系、因果依赖、共享程序机制</td><td>其他 CWE 何时与当前告警相关？</td></tr>
+<tr><td>Counterexamples / Safe Idioms</td><td>安全实现、反例、常见误报模式</td><td>哪些表面危险模式实际上安全？</td></tr>
+<tr><td>Fallback / Applicability</td><td>语言、框架、API 版本、配置边界、升级条件</td><td>何时知识不适用或必须 REVIEW？</td></tr>
+<tr><td>Provenance / Confidence</td><td>来源、证据等级、版本、人工核验状态</td><td>这条知识凭什么可信？</td></tr>
+</tbody></table></div>
+<h3>Layer 2 的检索条件</h3>
+<p>不建议只用 CWE ID 检索。候选组合键为：</p>
+<p class="note"><strong>CWE + Rule / Query + Language / Framework / Version + Current Claim + Evidence Gap</strong></p>
+<p>历史 TP / FP 案例和工具经验用于提供候选假设；当前项目的代码、配置和执行路径仍需重新验证。</p>
+</section>
+
+<section id="related">
+<h2>07 / 相关工作边界：不能把已有机制重新命名为 Memory</h2>
+<div class="table-wrap"><table><thead><tr><th>工作</th><th>已经做了什么</th><th>与当前设想的区别 / 尚待核验</th></tr></thead><tbody>
+<tr><td>Memoir</td><td>直接 FPM；学习、验证和演化 FP memories，侧重历史 FP 经验的检索与复用。</td><td>当前设想希望第一层显式构建 CWE-level verification obligations 与 evidence scope rules；需以论文原文核对其知识对象和范围，不能声称 Memoir 完全没有策略知识。</td></tr>
+<tr><td>ZeroFalse</td><td>直接 FPM；CWE-specific Micro-rubrics，包含危险模式、安全 idioms、非 Sanitizer 和 checklist。</td><td>静态 rubric 已覆盖 CWE-specific knowledge；当前候选必须进一步证明证据归属约束和独立 Side Finding 隔离带来增益。</td></tr>
+<tr><td>QASecClaw</td><td>直接 FPM；Prompt 中使用 CWE / vulnerability type，并报告 per-CWE 表现。</td><td>已显示 CWE-501 等类别存在 TP suppression；当前需比较它是否约束跨 CWE 证据污染，而非只做类别条件化。</td></tr>
+<tr><td>VulWeaver</td><td>漏洞检测；CWE-specific Expert Guidelines 与漏洞语义 / 防御知识。</td><td>有 CWE 专家规则，但任务不是已有告警的 FP 核验；需核对其证据范围与 Side Finding 处理。</td></tr>
+<tr><td>MulVul</td><td>漏洞检测；CWE 层次 Router–Detector、多 Agent 专家路由和检索。</td><td>“一个 CWE 一个专家”不是新颖点；任务与告警级 FP filtering 不同。</td></tr>
+<tr><td>RepoAudit</td><td>仓库级漏洞审计；保存程序事实与分析记忆，减少重复探索。</td><td>说明任务内程序事实记忆已有先例；当前问题聚焦告警目标主张与证据归属。</td></tr>
+</tbody></table></div>
+<p>项目最近邻审查：[N2 CWE-aware Verification Strategy audit](https://github.com/yuxhf/MemoryFPM/blob/main/docs/research_discovery/evidence/N2_I3_cwe_aware_verification_strategy_audit_20261202.md)。数据覆盖和映射：[CWE—Analysis Method Mapping](https://github.com/yuxhf/MemoryFPM/blob/main/docs/research_discovery/evidence/CWE_analysis_method_mapping_20261207.md)。</p>
+</section>
+
+<section id="experiment">
+<h2>08 / 如何验证 Layer 1 是否真的有用？</h2>
+<p>先做可控对照，不直接实现完整 Memory。所有组应固定模型、初始告警信息、代码快照、工具集合和预算，避免把额外上下文或更多 Token 的收益误认为策略约束的收益。</p>
+<div class="table-wrap"><table><thead><tr><th>实验组</th><th>配置</th><th>验证问题</th></tr></thead><tbody>
+<tr><td>A · Baseline</td><td>通用 SWE-agent</td><td>自然 Scope Drift 与告警判断基线是多少？</td></tr>
+<tr><td>B · CWE Rubric</td><td>提供现有 CWE-specific Prompt / Rubric</td><td>已有静态 CWE 知识能改善多少？</td></tr>
+<tr><td>C · Method Constraint</td><td>增加 Primary / Supporting Methods 与 Required Evidence</td><td>方法和核验义务是否减少无效探索？</td></tr>
+<tr><td>D · Method + Evidence Scope</td><td>在 C 上增加证据归属、跨 CWE 因果关系和 Side Finding 隔离</td><td>证据范围约束能否降低污染和错误 verdict flip？</td></tr>
+</tbody></table></div>
+<h3>关键指标</h3>
+<ul>
+<li><strong>Scope Drift Rate：</strong>运行中出现偏离当前告警目标的比例。</li>
+<li><strong>Off-target Evidence Use Rate：</strong>独立发现或无关证据被用于当前告警裁决的比例。</li>
+<li><strong>Verdict Flip Rate：</strong>Agent 是否因额外探索而改变原判断；重点人工审查 Correct→Wrong。</li>
+<li><strong>FP Filtering Recall / TP Retention：</strong>同时评价误报过滤和真实漏洞保留，避免只优化一个指标。</li>
+<li><strong>Side Finding Preservation：</strong>隔离无关发现后，是否仍能单独记录，不因约束而丢失其他真实问题。</li>
+<li><strong>Token / Tool Cost：</strong>判断约束是否以过高成本换取表面稳定。</li>
+</ul>
+<h3>核心研究假设</h3>
+<p class="note"><strong>H1：</strong>CWE-conditioned verification obligations 能改善 Agent 对当前告警所需证据的识别与优先级安排。</p>
+<p class="note"><strong>H2：</strong>Evidence Scope Constraint 能减少独立 Side Finding 污染当前告警裁决，同时保留必要的跨 CWE 因果证据。</p>
+<p class="note"><strong>H3：</strong>上述约束在等预算条件下提高判断可靠性，且不以显著牺牲 TP Retention 或 Side Finding Preservation 为代价。</p>
+<p>如果 B 已经达到 D 的效果，或普通 Prompt 就能消除污染，那么复杂 Layer 1 的必要性就不成立。如果 D 降低 Scope Drift 却增加 TP 漏检，则说明证据约束过严，需要修正相关性模型，而不是继续加硬规则。</p>
+</section>
+
+<section id="decisions">
+<h2>09 / 当前结论与未决问题</h2>
+<div class="table-wrap"><table><thead><tr><th>问题</th><th>当前判断</th></tr></thead><tbody>
+<tr><td>不同 CWE 是否有不同分析需求？</td><td class="keep">有合理依据；方法与证据义务存在差异。</td></tr>
+<tr><td>只做 CWE → 唯一工具映射是否合理？</td><td class="danger">不合理；同一 CWE 可需要多个方法，且同一 CWE 内部存在不同根因。</td></tr>
+<tr><td>Scope Drift 是否可作为 Motivation？</td><td class="keep">值得保留；它把 CWE 语义知识与当前告警证据边界联系起来。</td></tr>
+<tr><td>Evidence Scope 是否等于 CWE ID 匹配？</td><td class="danger">不是；跨 CWE 的因果依赖证据仍可支持当前告警。</td></tr>
+<tr><td>Layer 1 是否必须做成 Memory？</td><td class="park">尚未证明；先作为可审计的策略知识候选，等待消融验证。</td></tr>
+<tr><td>当前是否确定研究 Idea？</td><td class="park">没有。需要先核对现有 CWE rubric 是否已经处理证据归属，再用 Sifting 轨迹做实证。</td></tr>
+</tbody></table></div>
+<h3>下一批最有价值的工作</h3>
+<div class="timeline">
+<p><b>1. 复核 Scope Drift 原始轨迹</b>区分其他 CWE 只是被提及，还是实际进入了当前告警的 verdict rationale。</p>
+<p><b>2. 对比现有 CWE Rubric</b>重点审查 ZeroFalse、QASecClaw 是否显式定义 Required Evidence、Evidence Scope、Cross-CWE causal relation 和 Side Finding handling。</p>
+<p><b>3. 构建小型标注集</b>从 Sifting 已知回归案例出发，人工标注 Direct / Contextual / Causal / Independent / Irrelevant Evidence。</p>
+<p><b>4. 做最小消融</b>先比较 Vanilla、CWE Rubric、Method Constraint、Method + Evidence Scope；通过结果决定是否值得构建动态 Memory。</p>
+</div>
+</section>
+
+<section id="references">
+<h2>参考资料与项目记录</h2>
+<ul class="refs">
+<li><a href="https://arxiv.org/html/2601.22952v3">Sifting the Noise，ISSTA 2026 / arXiv v3</a></li>
+<li><a href="https://arxiv.org/abs/2608.09181">Memoir: Learning, Verifying, and Evolving False-Positive Memories for SAST</a></li>
+<li><a href="https://arxiv.org/abs/2510.02534">ZeroFalse: Improving Precision in Static Analysis with LLMs</a></li>
+<li><a href="https://arxiv.org/abs/2605.01885">QASecClaw: A Multi-Agent LLM Approach for False Positive Reduction in SAST</a></li>
+<li><a href="https://github.com/yuxhf/MemoryFPM/blob/main/docs/research_discovery/evidence/Memory_two_layer_architecture_discussion_20261203.md">MemoryFPM：双层架构讨论（12月3日）</a></li>
+<li><a href="https://github.com/yuxhf/MemoryFPM/blob/main/docs/research_discovery/evidence/N2_I3_cwe_aware_verification_strategy_audit_20261202.md">MemoryFPM：CWE-aware Strategy 最近邻审查（12月2日）</a></li>
+<li><a href="https://github.com/yuxhf/MemoryFPM/blob/main/docs/research_discovery/evidence/CWE_layer1_motivation_dataset_scope_20261207.md">MemoryFPM：Layer 1 动机与数据范围（12月7日）</a></li>
+<li><a href="https://github.com/yuxhf/MemoryFPM/blob/main/docs/research_discovery/evidence/CWE_analysis_method_mapping_20261207.md">MemoryFPM：CWE—Analysis Method 映射表（12月7日）</a></li>
+</ul>
+<p class="subtle">论文中的实验数字为原作者报告；本项目尚未复现 Scope Drift 结果，也未运行 Layer 1 消融。本文记录的是研究假设、相关工作边界和待验证设计，不构成已确立的创新性结论。</p>
+</section>
+<footer>2026-12-07 · GroupMT / Independent Research Report · CWE-guided Strategy Memory</footer>
+</main>
+<script src="../../meetings.js"></script>
+<script src="../../archive.js"></script>
+</body>
+</html>
