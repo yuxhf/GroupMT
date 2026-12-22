@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-22",
+    "slug": "memoryfpm-experiments",
+    "title": "MemoryFPM 实验对照 · Baseline",
+    "description": "同一批 28 条告警，加一段固定提示词会怎样？对照 H0 与 P1 的实际输入、逐轮指标和逐题判断。",
+    "updated": "2026-12-22",
+    "path": "meetings/2026-12-22-memoryfpm-experiments/index.html"
+  },
+  {
+    "date": "2026-12-22",
     "slug": "agent-v13-r2",
     "title": "mini-SWE-agent 如何做决定？",
     "description": "从总体流程图进入 V13 · H0 第 2 轮，逐步回放 8 次模型决策和 13 次工具调用。",
