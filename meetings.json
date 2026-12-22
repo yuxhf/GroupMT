@@ -1,11 +1,11 @@
 [
   {
     "date": "2026-12-22",
-    "slug": "agent-v04",
+    "slug": "agent-v13-r2",
     "title": "mini-SWE-agent 如何做决定？",
-    "description": "逐步回放 V04 的 11 次模型请求和 39 次工具调用，对照 Solver、Judge Memory 与独立评审。",
+    "description": "从总体流程图进入 V13 · H0 第 2 轮，逐步回放 8 次模型决策和 13 次工具调用。",
     "updated": "2026-12-22",
-    "path": "meetings/2026-12-22-agent-v04/index.html"
+    "path": "meetings/2026-12-22-agent-v13-r2/index.html"
   },
   {
     "date": "2026-12-07",
