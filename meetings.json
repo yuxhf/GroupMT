@@ -2,8 +2,8 @@
   {
     "date": "2026-12-22",
     "slug": "memoryfpm-experiments",
-    "title": "MemoryFPM 实验对照 · Baseline",
-    "description": "同一批 28 条告警，加一段固定提示词会怎样？对照 H0 与 P1 的实际输入、逐轮指标和逐题判断。",
+    "title": "MemoryFPM 实验对照 · Baseline、E6 与 E8",
+    "description": "对照基础提示、10 卡动态检索和三条固定经验，查看蒸馏过程、实际输入与 Val28 逐题结果。",
     "updated": "2026-12-22",
     "path": "meetings/2026-12-22-memoryfpm-experiments/index.html"
   },
