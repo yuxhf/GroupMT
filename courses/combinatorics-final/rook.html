@@ -1,0 +1,102 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>棋盘多项式 · 从删格到列式</title>
+<style>
+*{box-sizing:border-box}body{max-width:860px;margin:auto;padding:20px;background:#eff4f6;color:#173249;font:17px/1.8 system-ui,sans-serif}header,section{margin:18px 0;padding:24px 32px;background:white;border-radius:14px;border:1px solid #dae5e8}header{background:#15384b;color:white}header small{color:#a9e8dc;letter-spacing:.1em}h1,h2,h3,p{margin:10px 0}h1,h2,h3{line-height:1.45}h2{font-size:1.36em}h3{margin-top:24px;font-size:1.12em}h3,a,summary{color:#00695f}a,summary{font-weight:650;text-decoration:none}nav,.row{display:flex;gap:12px;flex-wrap:wrap}nav{gap:8px 18px}a:hover{text-decoration:underline}.row{justify-content:center;margin:16px 0}.row>div{flex:1 1 190px;border:1px solid #dce7e8;border-radius:10px;padding:12px;text-align:center}table{border-collapse:collapse;margin:10px auto}td,th{width:39px;height:39px;text-align:center;padding:0}th{font-size:.85em;font-weight:500;color:#53697b}td{border:1px solid #aebfc7;color:#788891}td.f,td.s,td.d{font-weight:bold;color:white;background:#00695f}td.s{background:#b95318}td.d{color:#8f4430;background:#fae9df}.eq{font:1.16em/1.65 Georgia,serif;text-align:center;padding:6px 0;overflow:auto}.result,summary{background:#e8f5f1;padding:10px;border-radius:8px}summary,button{cursor:pointer}details{margin:14px 0}button{font:inherit;color:#00695f;background:white;border:1px solid #00695f;border-radius:6px;padding:5px 10px}button[aria-pressed=true]{color:white;background:#00695f}td button{border:0;background:transparent;color:white;width:100%;height:100%;padding:0}td button:hover{outline:3px solid #e7b765}sub,sup{line-height:0}small{color:#526a76}.note{border-left:4px solid #b95318;padding-left:14px}section{scroll-margin-top:10px}
+@media(max-width:560px){body{font-size:16px;padding:9px}header,section{padding:15px}h1{font-size:1.5em}.row>div{flex-basis:140px;padding:8px 3px}th,td{width:31px;height:33px}.eq{font-size:1.08em}}@media print{body{background:white}header{color:#173249;background:white}nav,#try{display:none}.row,.eq,table{break-inside:avoid}h2,h3{break-after:avoid}td{print-color-adjust:exact}}
+</style>
+<nav><a href="index.html#c3">← 第三章</a><a href="#photo">原题拆解</a><a href="#try">换格试算</a><a href="#practice">递推练习</a><a href="#exam">考试写法</a></nav>
+<header><small>组合数学　/　第三章　·　禁位排列</small><h1>棋盘多项式怎么列式？</h1><p>看懂手写解答中的两行算式。第一行把一个 L 形拆成两种情况，第二行把独立的单格乘回来。</p></header>
+<section id="photo"><h2>01　先认出手写解答画的是哪几个格</h2>
+<p>按原题的排列模型，A、B、C 三种产品与 Ⅰ、Ⅱ、Ⅲ 三种原料一一对应。A 禁用 Ⅱ、Ⅲ，B 禁用 Ⅱ，C 禁用 Ⅰ。下图用 ● 标出禁格，★ 是这次要讨论的禁格，空白格不参与棋盘多项式的计算。</p>
+<div class="row"><div><b>原题的四个禁格</b><table><tr><th></th><th>Ⅰ</th><th>Ⅱ</th><th>Ⅲ</th></tr><tr><th>A</th><td class=""></td><td class="f">●</td><td class="f">●</td></tr><tr><th>B</th><td class=""></td><td class="s">★</td><td class=""></td></tr><tr><th>C</th><td class="f">●</td><td class=""></td><td class=""></td></tr></table></div><div><b>先算 L 形 L</b><table><tr><th></th><th>Ⅱ</th><th>Ⅲ</th></tr><tr><th>A</th><td class="f">●</td><td class="f">●</td></tr><tr><th>B</th><td class="s">★</td><td class=""></td></tr></table></div><div><b>暂放一旁的单格 D</b><table><tr><th></th><th>Ⅰ</th><th>Ⅱ</th><th>Ⅲ</th></tr><tr><th>A</th><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>B</th><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>C</th><td class="f">●</td><td class=""></td><td class=""></td></tr></table></div></div>
+<p>看 CⅠ。它在 C 行、第 Ⅰ 列，另三个格都在 A、B 行和 Ⅱ、Ⅲ 列。无论 L 形里怎么放车，CⅠ 都可以独立决定放或不放。先记下</p>
+<div class="eq">R(原棋盘) = R(L) · R(D)</div>
+<p>单格不放车有 1 种，放一辆也有 1 种，所以 R(D) = 1 + x。手写解答第一行只计算上方那块 L 形，<b>CⅠ 留到第二行再乘回来</b>。</p>
+<p class="note">判断能否分开乘，要看两块有没有公共行或公共列。即使两个格子隔得很远，只要同行，就会互相影响。</p></section>
+<section><h2>02　跟着星号 BⅡ，写出手写解答第一行</h2>
+<p>图上星号在 L 形左下角 BⅡ。把 L 形的所有放法分成两堆，一堆在 BⅡ 放车，另一堆不在 BⅡ 放车。每种放法恰好属于其中一堆，所以两堆相加。</p>
+<div class="eq result">R(L) = xR(C<sub>i</sub>) + R(C<sub>e</sub>)</div>
+<p>这里简写 R(L) 表示 R(L,x)。C<sub>i</sub>、C<sub>e</sub> 都是操作后剩下的棋盘。图中“车”表示已经放好，“×”表示删掉，“●”表示还可选择。</p>
+<h3>第一堆　★ 上放车，为什么写 x(1 + x)？</h3>
+<div class="row"><div>选中 BⅡ<table><tr><th></th><th>Ⅱ</th><th>Ⅲ</th></tr><tr><th>A</th><td class="f">●</td><td class="f">●</td></tr><tr><th>B</th><td class="s">★</td><td class=""></td></tr></table></div><div>划去 B 行和 Ⅱ 列<table><tr><th></th><th>Ⅱ</th><th>Ⅲ</th></tr><tr><th>A</th><td class="d">×</td><td class="f">●</td></tr><tr><th>B</th><td class="s">车</td><td class="d">×</td></tr></table></div><div>剩余棋盘 C<sub>i</sub><table><tr><th></th><th>Ⅱ</th><th>Ⅲ</th></tr><tr><th>A</th><td class=""></td><td class="f">●</td></tr><tr><th>B</th><td class=""></td><td class=""></td></tr></table>只剩 AⅢ</div></div>
+<p>BⅡ 上已经放了一辆车。AⅡ 与它同列，不能再选。AⅢ 与它既不同行也不同列，还可以选。</p>
+<p>只看剩下的 AⅢ。空着贡献 1，放车贡献 x，因此 R(C<sub>i</sub>) = 1 + x。现在把已经放在 BⅡ 的那辆车也算进去。</p>
+<div class="eq">xR(C<sub>i</sub>) = x(1 + x) = x + x²</div>
+<p>其中 x 对应只放 BⅡ，x² 对应同时放 BⅡ、AⅢ。这一堆没有常数项，因为至少已经放了一辆。</p>
+<h3>第二堆　★ 上不放车，为什么写 1 + 2x？</h3>
+<div class="row"><div>讨论 BⅡ<table><tr><th></th><th>Ⅱ</th><th>Ⅲ</th></tr><tr><th>A</th><td class="f">●</td><td class="f">●</td></tr><tr><th>B</th><td class="s">★</td><td class=""></td></tr></table></div><div>只划去 BⅡ<table><tr><th></th><th>Ⅱ</th><th>Ⅲ</th></tr><tr><th>A</th><td class="f">●</td><td class="f">●</td></tr><tr><th>B</th><td class="d">×</td><td class=""></td></tr></table></div><div>剩余棋盘 C<sub>e</sub><table><tr><th></th><th>Ⅱ</th><th>Ⅲ</th></tr><tr><th>A</th><td class="f">●</td><td class="f">●</td></tr><tr><th>B</th><td class=""></td><td class=""></td></tr></table>剩 AⅡ、AⅢ</div></div>
+<p>没在 BⅡ 放车，所以同列的 AⅡ 仍然可以用。剩下两个格子都在 A 行，最多放一辆。空着有 1 种，放一辆可以选 AⅡ 或 AⅢ，共 2 种。</p>
+<div class="eq">R(C<sub>e</sub>) = 1 + 2x</div>
+<p>两个格子不能同时放车，所以没有 x²。星号处也没有放车，因此这一堆前面不用乘 x。</p>
+<h3>把两堆合起来</h3>
+<div class="eq">R(L) = x(1 + x) + (1 + 2x)</div><div class="eq">= x + x² + 1 + 2x</div><div class="eq result">= 1 + 3x + x²</div>
+<p><b>为什么叫递推？</b> 我们用一格、两格棋盘的答案算出了三格棋盘。如果删完仍然不会写，就在剩余棋盘上再选一格，重复同样两步。没有格子时也有一种空放法，所以 R(空棋盘) = 1。</p>
+<details><summary>从系数理解为什么“放车”要乘 x</summary><p>若总共要放 k 辆，星号处放了一辆后，余下只需放 k−1 辆。若星号处没放，余下仍需放 k 辆。</p><div class="eq">r<sub>k</sub>(L) = r<sub>k−1</sub>(C<sub>i</sub>) + r<sub>k</sub>(C<sub>e</sub>)　(k ≥ 1)</div><p>例如余下放 0 辆变成总共 1 辆，余下放 1 辆变成总共 2 辆。指数统一加 1，恰好就是乘 x。</p></details></section>
+<section><h2>03　第二行为什么改用乘法？</h2><p>现在把 CⅠ 加回来。对 L 形的<b>每一种</b>放法，都有两种搭配。</p>
+<p>① CⅠ 不放车，原来的车数不变。</p><div class="eq">1 · R(L) = 1 + 3x + x²</div>
+<p>② CⅠ 放车，每种放法都多一辆车。</p><div class="eq">x · R(L) = x + 3x² + x³</div>
+<p>两行相加，提出公共因子 R(L)，就是图上的乘法。</p>
+<div class="eq">R(原棋盘) = (1 + x)(1 + 3x + x²)</div><div class="eq result">= 1 + 4x + 4x² + x³</div>
+<p>检查最容易算错的 4x²。两辆都在 L 内有 1 种，一辆在 CⅠ、另一辆在 L 内有 3 种，合计 4 种。</p>
+<p class="note"><b>加还是乘？</b> 同一格“放或不放”，分情况相加。两块互不影响的棋盘“各选一种放法”，搭配起来相乘。</p></section>
+<section id="try"><h2>04　动手换一个星号</h2><p>点棋盘里的 ●，观察两个分支各剩哪些格子。先点 L 形的拐角 AⅡ，再和原图的 BⅡ 比较。</p>
+<div id="tabs"><button type="button">原题 L 形</button> <button type="button">原题四格</button> <button type="button">五格阶梯</button></div>
+<div id="live" aria-live="polite"></div><noscript>下面的练习一写出了换选 AⅡ 的过程。</noscript>
+</section>
+<section id="practice"><h2>05　三道练习，只练列多项式</h2>
+<h3>练习一　同一个 L 形，改选拐角 AⅡ</h3><table><tr><th></th><th>Ⅱ</th><th>Ⅲ</th></tr><tr><th>A</th><td class="s">★</td><td class="f">●</td></tr><tr><th>B</th><td class="f">●</td><td class=""></td></tr></table>
+<details><summary>先猜一猜，第一项是 x 还是 x(1 + x)？</summary>
+<div class="row"><div>放车<table><tr><th></th><th>Ⅱ</th><th>Ⅲ</th></tr><tr><th>A</th><td class="s">车</td><td class="d">×</td></tr><tr><th>B</th><td class="d">×</td><td class=""></td></tr></table></div><div>不放<table><tr><th></th><th>Ⅱ</th><th>Ⅲ</th></tr><tr><th>A</th><td class="d">×</td><td class="f">●</td></tr><tr><th>B</th><td class="f">●</td><td class=""></td></tr></table></div></div>
+<p>放车时，AⅢ 同行，BⅡ 同列，两个都删掉。空棋盘的多项式是 1，所以这一支是 x·1。</p><p>不放时，剩下 AⅢ 和 BⅡ。它们不同行也不同列，各自可以独立放车，得到 (1+x)²。</p>
+<div class="eq">R(L) = x · 1 + (1 + x)²</div><div class="eq">= x + 1 + 2x + x²</div><div class="eq result">= 1 + 3x + x²</div><p>同一块棋盘换一个星号，只是重新分组。第一次做题时，可以优先选能同时删掉较多格子的拐角。</p></details>
+<h3>练习二　完整的两行两列，试着连续递推</h3><table><tr><th></th><th>Ⅱ</th><th>Ⅲ</th></tr><tr><th>A</th><td class="f">●</td><td class="f">●</td></tr><tr><th>B</th><td class="f">●</td><td class="s">★</td></tr></table>
+<details><summary>不放车后还剩一个 L 形，下一步怎么写？</summary>
+<div class="row"><div>放车<table><tr><th></th><th>Ⅱ</th><th>Ⅲ</th></tr><tr><th>A</th><td class="f">●</td><td class="d">×</td></tr><tr><th>B</th><td class="d">×</td><td class="s">车</td></tr></table></div><div>不放<table><tr><th></th><th>Ⅱ</th><th>Ⅲ</th></tr><tr><th>A</th><td class="f">●</td><td class="f">●</td></tr><tr><th>B</th><td class="f">●</td><td class="d">×</td></tr></table></div></div>
+<p>选 BⅢ。放车时，B 行和 Ⅲ 列都不能再用，只剩 AⅡ，得到 x(1+x)。不放时只删 BⅢ，剩下的就是原题的 L 形。</p>
+<div class="eq">R(方块) = x(1 + x) + R(L)</div><p>把 L 形再按 BⅡ 分一次。注意第二次递推只替换 R(L)。</p>
+<div class="eq">= x(1 + x) + [x(1 + x) + (1 + 2x)]</div><div class="eq">= (x + x²) + (1 + 3x + x²)</div><div class="eq result">= 1 + 4x + 2x²</div><p>验算一下，两辆车只能沿两条对角线摆放，正好 2 种。</p></details>
+<h3>练习三　第三章课堂例题，五格阶梯</h3><table><tr><th></th><th>Ⅰ</th><th>Ⅱ</th><th>Ⅲ</th></tr><tr><th>A</th><td class="f">●</td><td class="f">●</td><td class=""></td></tr><tr><th>B</th><td class=""></td><td class="s">★</td><td class="f">●</td></tr><tr><th>C</th><td class=""></td><td class=""></td><td class="f">●</td></tr></table>
+<details><summary>选中心格 BⅡ，两个分支都可以用乘法</summary><div class="row"><div>放车<table><tr><th></th><th>Ⅰ</th><th>Ⅱ</th><th>Ⅲ</th></tr><tr><th>A</th><td class="f">●</td><td class="d">×</td><td class=""></td></tr><tr><th>B</th><td class="d">×</td><td class="s">车</td><td class="d">×</td></tr><tr><th>C</th><td class=""></td><td class="d">×</td><td class="f">●</td></tr></table></div><div>不放<table><tr><th></th><th>Ⅰ</th><th>Ⅱ</th><th>Ⅲ</th></tr><tr><th>A</th><td class="f">●</td><td class="f">●</td><td class=""></td></tr><tr><th>B</th><td class=""></td><td class="d">×</td><td class="f">●</td></tr><tr><th>C</th><td class=""></td><td class=""></td><td class="f">●</td></tr></table></div></div>
+<p>放车时，删 B 行和 Ⅱ 列，留下 AⅠ 和 CⅢ。两个单格独立，得到 x(1+x)²。</p>
+<p>不放时，剩 AⅠ、AⅡ 组成横向两格，BⅢ、CⅢ 组成纵向两格。每块内部最多放一辆，都是 1+2x。两块之间没有公共行或列，所以相乘。</p>
+<div class="eq">R = x(1 + x)² + (1 + 2x)²</div><div class="eq">= (x + 2x² + x³) + (1 + 4x + 4x²)</div><div class="eq result">= 1 + 5x + 6x² + x³</div><p>检查一次项系数是 5，恰好等于原来的禁格数。三辆车只能放在 AⅠ、BⅡ、CⅢ，故三次项系数为 1。</p></details></section>
+<section id="exam"><h2>06　原题考试写法</h2>
+<p>记禁区为 F，其中 CⅠ 与其余三格 L 无公共行、列。选 L 中的 BⅡ 格，若放车，删去 B 行与 Ⅱ 列，仅余 AⅢ 一格。若不放车，仅删 BⅡ，余下两格同行。故</p>
+<div class="eq">R(L,x) = x(1 + x) + (1 + 2x)</div><div class="eq">= 1 + 3x + x²</div>
+<div class="eq">R(F,x) = (1 + x)R(L,x)</div><div class="eq">= 1 + 4x + 4x² + x³</div>
+<p>由禁位排列容斥公式，得</p><div class="eq">N = 3! − 4 · 2! + 4 · 1! − 1 · 0! = 1</div>
+<p>唯一方案为 A 用 Ⅰ、B 用 Ⅲ、C 用 Ⅱ。</p></section>
+<nav><a href="#">回到顶部 ↑</a><a href="index.html#boardrook">第三章课堂例题</a></nav>
+<script>
+const shapes=[[1,2,4],[1,2,4,6],[0,1,4,5,8]],cols=['Ⅰ','Ⅱ','Ⅲ'];
+const nameOf=i=>'ABC'[Math.floor(i/3)]+cols[i%3];
+function splitBoard(a,k){return [a.filter(j=>Math.floor(j/3)!=Math.floor(k/3)&&j%3!=k%3),a.filter(j=>j!=k)]}
+function polynomial(a){
+ if(!a.length)return [1];
+ const [i,e]=splitBoard(a,a[0]),p=polynomial(e);
+ polynomial(i).forEach((v,k)=>p[k+1]=(p[k+1]||0)+v);return p
+}
+function fmt(a){return polynomial(a).map((v,k)=>k?(v===1?'':v)+'x'+['','','²','³'][k]:1).join(' + ')}
+function board(a,k,mode){
+ const remain=mode===2?a:splitBoard(a,k)[mode];
+ let h='<table><tr><th></th>'+cols.map(v=>'<th>'+v+'</th>').join('')+'</tr>';
+ for(let r=0;r<3;r++){h+='<tr><th>'+'ABC'[r]+'</th>';
+ for(let j=3*r;j<3*r+3;j++){
+ let v='',c='';
+ if(a.includes(j)){
+ c=j===k&&mode!==1?'s':remain.includes(j)?'f':'d';
+ v=mode===2?'<button data-cell="'+j+'" aria-label="选择'+nameOf(j)+'" aria-pressed="'+(j===k)+'">'+(j===k?'★':'●')+'</button>':c==='s'?'车':c==='f'?'●':'×'
+ }h+='<td class="'+c+'">'+v+'</td>'
+ }h+='</tr>'}return h+'</table>'
+}
+let current=0;
+const live=document.querySelector('#live'),tabs=document.querySelectorAll('#tabs button');
+function show(k){
+ const a=shapes[current],[i,e]=splitBoard(a,k),left=b=>b.length?'剩 '+b.map(nameOf).join('、'):'空棋盘';
+ tabs.forEach((el,j)=>el.setAttribute('aria-pressed',j===current));
+ live.innerHTML='<div class="row"><div>选定 '+nameOf(k)+board(a,k,2)+'点击换格</div><div>放车 · 删行列'+board(a,k,0)+left(i)+'<br>x · ('+fmt(i)+')</div><div>不放 · 删一格'+board(a,k,1)+left(e)+'<br>'+fmt(e)+'</div></div><div class="eq">R = x('+fmt(i)+') + ('+fmt(e)+')</div><div class="eq result">= '+fmt(a)+'</div>'
+}
+tabs.forEach((el,j)=>el.onclick=()=>{current=j;show(4)});
+live.onclick=ev=>{const cell=ev.target.dataset.cell;if(cell!==undefined){show(+cell);live.querySelector('[data-cell="'+cell+'"]').focus({preventScroll:true})}};
+show(4);
+let closedPanels;onbeforeprint=()=>{closedPanels=[...document.querySelectorAll('details:not([open])')];closedPanels.forEach(d=>d.open=true)};onafterprint=()=>closedPanels.forEach(d=>d.open=false);
+</script></html>
